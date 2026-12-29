@@ -1,0 +1,33 @@
+@import 'tailwindcss';
+
+/* 5팀 BMC 발표 자료의 색을 옮긴 초안입니다. */
+@theme {
+  --color-ink: #142a27;
+  --color-brand: #0f766e;
+  --color-accent: #c2410c;
+  --color-surface: #f8fafc;
+  --font-sans:
+    'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, sans-serif;
+}
+
+/* rem 기준이 바뀌므로 글씨와 버튼, 여백이 함께 커집니다. */
+html {
+  font-size: 112.5%;
+}
+html[data-font-size='large'] {
+  font-size: 131.25%;
+}
+html[data-font-size='xlarge'] {
+  font-size: 150%;
+}
+
+body {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  word-break: keep-all;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 3px;
+}
