@@ -75,33 +75,6 @@ src/
 
 `src` 안의 파일은 `@/`로 불러옵니다. 예: `import { cn } from '@/lib/cn'`
 
-## 🌿 브랜치
-
-- `main`: 배포/최종 안정 브랜치 **(직접 push 금지)**
-- `develop`: 개발 통합 브랜치 (기본 작업 브랜치)
-- 작업 브랜치: `feat/#이슈번호`, `fix/#13`, `refactor/#77`, `docs/#1`
-
-## 🎯 작업 루틴
-
-```bash
-# 1. 최신화
-git checkout develop
-git pull --rebase origin develop
-
-# 2. 작업 브랜치 생성
-git checkout -b feat/#이슈번호
-
-# 3. 검사, 커밋, 푸시
-npm run check
-git add .
-git commit -m "feat: 자세한 내용 적기"
-git push -u origin feat/#이슈번호
-```
-
-4. `develop`으로 PR을 올리고 본문에 `Closes #이슈번호`를 적습니다.
-5. 최소 1명이 리뷰한 뒤 merge합니다.
-
-GitHub는 PR이 저장소의 **기본 브랜치**에 merge될 때만 이슈를 자동으로 닫습니다. 저장소 Settings에서 기본 브랜치를 `develop`으로 바꿔 두세요.
 
 ## 🔒 보안
 
