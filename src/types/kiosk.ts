@@ -4,7 +4,7 @@ export interface Kiosk {
   id: KioskId
   name: string
   orientation: 'landscape' | 'portrait'
-  description: string
+  thumbnailUrl: string
 }
 
 export type FontSize = 'normal' | 'large' | 'xlarge'
