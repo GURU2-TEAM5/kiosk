@@ -92,36 +92,44 @@ src/
 
 `src` 안의 파일은 `@/`로 불러옵니다. 예: `import { cn } from '@/lib/cn'`
 
-## 🌿 브랜치
-
-- `main`: 배포/최종 안정 브랜치 **(직접 push 금지)**
-- `develop`: 개발 통합 브랜치 (기본 작업 브랜치)
-- 작업 브랜치: `feat/#이슈번호`, `fix/#13`, `refactor/#77`, `docs/#1`
-
 ## 🎯 작업 루틴
 
+`main` 보호 규칙(직접 push 금지, PR·리뷰 요구)만 걸어 둡니다.
+
+### 1. 작업 시작 전 (최신화)
+
 ```bash
-# 1. 최신화
-git checkout develop
-git pull --rebase origin develop
-
-# 2. 작업 브랜치 생성
-git checkout -b feat/#이슈번호
-
-# 3. 검사, 커밋, 푸시
-npm run check
-git add .
-git commit -m "feat: 자세한 내용 적기"
-git push -u origin feat/#이슈번호
+git checkout main
+git pull --rebase origin main
 ```
 
-4. `develop`으로 PR을 올리고 본문에 `Closes #이슈번호`를 적습니다.
-5. 최소 1명이 리뷰한 뒤 merge합니다.
+### 2. 작업 브랜치 생성
 
-GitHub는 PR이 저장소의 **기본 브랜치**에 merge될 때만 이슈를 자동으로 닫습니다. 저장소 Settings에서 기본 브랜치를 `develop`으로 바꿔 두세요.
+```bash
+git checkout -b feat/짧은-작업설명
+```
+
+### 3. 작업 후 커밋 & 푸시
+
+```bash
+git add .     # 필요하면 git add file명 으로 특정 파일만 추가해도 됨
+git commit -m "feat: 자세한 내용 적기"
+git push -u origin feat/짧은-작업설명
+```
+
+### 4. PR 생성
+
+`feat/짧은-작업설명` → `main` 으로 PR 생성 (
+
+### 5. 리뷰 & 머지
+
+```jsx
+git checkout main
+git pull --rebase origin main
+git branch -d feat/짧은-작업설명
+```
 
 ## 🔒 보안
 
-- `.env`와 민감정보는 커밋하지 않습니다.
-- 공유할 환경변수는 `.env.example`에 키 이름만 적습니다.
-- `VITE_`로 시작하는 값은 배포된 화면 코드에서 누구나 볼 수 있습니다. API 비밀 키를 넣지 마세요.
+- .env 및 민감정보는 절대 커밋 금지
+- 공유가 필요한 환경변수는 .env.example에서 키 형태로만 관리합니다.
