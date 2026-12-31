@@ -10,7 +10,7 @@ export interface MenuItem {
   name: string
   description: string
   price: number
-  emoji: string
+  image: string
   /** 있으면 담기 전에 하나를 꼭 고르게 합니다. */
   optionGroup?: { title: string; options: MenuOption[] }
 }

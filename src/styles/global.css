@@ -31,3 +31,8 @@ body {
   outline: 3px solid var(--color-accent);
   outline-offset: 3px;
 }
+
+/* 어두운 바탕에서는 주황색 초점 표시가 잘 보이지 않아 흰색으로 바꿉니다. */
+.bg-ink :focus-visible {
+  outline-color: #fff;
+}

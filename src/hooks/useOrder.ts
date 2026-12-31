@@ -39,11 +39,5 @@ export function useOrder() {
     setStep('menu')
   }
 
-  function reset() {
-    setStep('dining')
-    setDiningType(null)
-    setCart([])
-  }
-
-  return { step, setStep, diningType, chooseDining, cart, addItem, changeQuantity, reset }
+  return { step, setStep, diningType, chooseDining, cart, addItem, changeQuantity }
 }

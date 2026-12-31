@@ -1,4 +1,5 @@
 import type { CartLine, DiningType, Mission } from '@/types/order'
+import { lineText } from '@/utils/mission'
 
 export function lineKey(itemId: string, optionId?: string) {
   return optionId ? `${itemId}:${optionId}` : itemId
@@ -12,17 +13,46 @@ export function totalPrice(cart: CartLine[]) {
   return cart.reduce((sum, line) => sum + linePrice(line), 0)
 }
 
-/** 메뉴, 옵션, 수량, 식사 방법이 모두 목표와 같을 때만 참입니다. */
-export function isMissionComplete(
+export interface MissionDifference {
+  expected: string
+  actual: string
+}
+
+const DINING_NAME: Record<DiningType, string> = { here: '매장에서 먹기', takeout: '포장하기' }
+
+/** 미션과 다르게 주문한 부분을 모읍니다. 빈 배열이면 미션 성공입니다. */
+export function findDifferences(
   mission: Mission,
   cart: CartLine[],
-  diningType: DiningType | null,
-) {
-  if (mission.diningType !== diningType || mission.lines.length !== cart.length) return false
+  diningType: DiningType,
+): MissionDifference[] {
+  const differences: MissionDifference[] = []
+  if (mission.diningType !== diningType) {
+    differences.push({
+      expected: DINING_NAME[mission.diningType],
+      actual: DINING_NAME[diningType],
+    })
+  }
+
   const ordered = new Map(
-    cart.map((line) => [lineKey(line.item.id, line.option?.id), line.quantity]),
+    cart.map(({ item, option, quantity }) => [
+      lineKey(item.id, option?.id),
+      { itemId: item.id, optionId: option?.id, quantity },
+    ]),
   )
-  return mission.lines.every(
-    (line) => ordered.get(lineKey(line.itemId, line.optionId)) === line.quantity,
-  )
+  mission.lines.forEach((line) => {
+    const key = lineKey(line.itemId, line.optionId)
+    const actual = ordered.get(key)
+    ordered.delete(key)
+    if (actual?.quantity !== line.quantity) {
+      differences.push({
+        expected: lineText(line),
+        actual: actual ? lineText(actual) : '주문하지 않음',
+      })
+    }
+  })
+  ordered.forEach((line) => {
+    differences.push({ expected: '없음', actual: lineText(line) })
+  })
+  return differences
 }

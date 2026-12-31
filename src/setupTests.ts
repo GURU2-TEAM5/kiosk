@@ -9,7 +9,8 @@ afterEach(() => {
   localStorage.clear()
 })
 
-// jsdom에는 dialog를 여닫는 함수가 없어 open 속성만 바꾸도록 채웁니다.
+// jsdom에는 화면을 옮기는 함수와 dialog를 여닫는 함수가 없어 채웁니다.
+Element.prototype.scrollIntoView ??= () => {}
 HTMLDialogElement.prototype.showModal ??= function () {
   this.open = true
 }

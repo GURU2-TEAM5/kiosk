@@ -1,11 +1,14 @@
-import { useState } from 'react'
-import CartPanel from '@/components/restaurant/CartPanel'
+import { useRef, useState } from 'react'
+import Button from '@/components/common/Button'
+import CartDialog from '@/components/restaurant/CartDialog'
+import MenuCard from '@/components/restaurant/MenuCard'
 import OptionDialog from '@/components/restaurant/OptionDialog'
 import StepHeading from '@/components/restaurant/StepHeading'
 import { cn } from '@/lib/cn'
 import { RESTAURANT_CATEGORIES, RESTAURANT_MENU } from '@/lib/restaurantMenu'
 import type { CartLine, MenuItem, MenuOption } from '@/types/order'
 import { formatPrice } from '@/utils/formatPrice'
+import { totalPrice } from '@/utils/order'
 
 interface MenuStepProps {
   cart: CartLine[]
@@ -15,20 +18,42 @@ interface MenuStepProps {
 }
 
 export default function MenuStep({ cart, onAdd, onChangeQuantity, onOrder }: MenuStepProps) {
+  const listRef = useRef<HTMLDivElement>(null)
   const [categoryId, setCategoryId] = useState(RESTAURANT_CATEGORIES[0].id)
   const [choosing, setChoosing] = useState<MenuItem | null>(null)
+  const [isCartOpen, setIsCartOpen] = useState(false)
+  const count = cart.reduce((sum, line) => sum + line.quantity, 0)
+
+  const sections = () =>
+    Array.from(listRef.current?.querySelectorAll<HTMLElement>('[data-category]') ?? [])
+
+  function moveTo(id: string) {
+    const section = sections().find((element) => element.dataset.category === id)
+    if (listRef.current && section) listRef.current.scrollTop = section.offsetTop
+    setCategoryId(id)
+  }
+
+  /** 메뉴를 넘기면 지금 보이는 종류를 왼쪽에 표시합니다. */
+  function handleScroll() {
+    const top = (listRef.current?.scrollTop ?? 0) + 24
+    const visible = sections().findLast((element) => element.offsetTop <= top)
+    if (visible?.dataset.category) setCategoryId(visible.dataset.category)
+  }
 
   return (
-    <div className="grid grow md:grid-cols-[minmax(0,1fr)_minmax(0,3.6fr)_minmax(0,2fr)]">
-      <nav aria-label="메뉴 종류" className="flex flex-wrap gap-2 bg-ink p-3 md:flex-col">
+    <div className="flex min-h-0 grow flex-col md:flex-row">
+      <nav
+        aria-label="메뉴 종류"
+        className="grid shrink-0 grid-cols-3 gap-1 bg-ink p-2 md:flex md:w-44 md:flex-col md:gap-2 md:p-3"
+      >
         {RESTAURANT_CATEGORIES.map((category) => (
           <button
             key={category.id}
             type="button"
             aria-pressed={categoryId === category.id}
-            onClick={() => setCategoryId(category.id)}
+            onClick={() => moveTo(category.id)}
             className={cn(
-              'min-h-14 cursor-pointer rounded-lg px-3 text-lg font-bold text-white md:min-h-16',
+              'min-h-12 cursor-pointer rounded-xl px-2 text-lg font-bold text-white md:min-h-14 md:px-4 md:text-left md:text-xl',
               categoryId === category.id && 'bg-white text-ink',
             )}
           >
@@ -37,32 +62,55 @@ export default function MenuStep({ cart, onAdd, onChangeQuantity, onOrder }: Men
         ))}
       </nav>
 
-      <div className="p-4">
-        <StepHeading>메뉴를 골라 주세요</StepHeading>
-        <ul className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(min(100%,9.5rem),1fr))] gap-3">
-          {RESTAURANT_MENU.filter((item) => item.categoryId === categoryId).map((item) => (
-            <li key={item.id} className="grid">
-              <button
-                type="button"
-                onClick={() => (item.optionGroup ? setChoosing(item) : onAdd(item))}
-                className="flex cursor-pointer flex-col items-center gap-1 rounded-xl border-2 border-slate-300 bg-white p-3 text-center hover:border-brand"
-              >
-                <span aria-hidden="true" className="text-5xl leading-tight">
-                  {item.emoji}
-                </span>
-                <span className="text-lg font-bold">{item.name}</span>
-                <span>{item.description}</span>
-                <span className="mt-auto text-lg font-bold text-accent">
-                  {formatPrice(item.price)}
-                  {item.optionGroup?.options.some((option) => option.extraPrice > 0) && '부터'}
-                </span>
-              </button>
-            </li>
+      <div className="flex min-h-0 min-w-0 grow flex-col">
+        <StepHeading className="sr-only">메뉴를 골라 주세요</StepHeading>
+        <div
+          ref={listRef}
+          onScroll={handleScroll}
+          className="relative min-h-0 grow basis-0 overflow-y-auto"
+        >
+          {RESTAURANT_CATEGORIES.map((category) => (
+            <section
+              key={category.id}
+              data-category={category.id}
+              aria-labelledby={`category-${category.id}`}
+              // 마지막 종류를 눌러도 제목이 맨 위로 오게 높이를 채웁니다.
+              className="px-4 pt-4 last:min-h-full last:pb-4"
+            >
+              <h3 id={`category-${category.id}`} className="text-2xl font-black">
+                {category.name}
+              </h3>
+              <ul className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(min(100%,7rem),1fr))] gap-3 md:grid-cols-[repeat(auto-fill,minmax(10rem,1fr))]">
+                {RESTAURANT_MENU.filter((item) => item.categoryId === category.id).map((item) => (
+                  <li key={item.id} className="grid">
+                    <MenuCard
+                      item={item}
+                      onSelect={() => (item.optionGroup ? setChoosing(item) : onAdd(item))}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </section>
           ))}
-        </ul>
-      </div>
+        </div>
 
-      <CartPanel cart={cart} onChangeQuantity={onChangeQuantity} onOrder={onOrder} />
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t-2 border-slate-300 bg-white p-3 md:px-5">
+          <p aria-live="polite" className="flex flex-wrap items-baseline gap-x-3 font-black">
+            <span className="text-xl">합계</span>
+            <span className="text-3xl">{formatPrice(totalPrice(cart))}</span>
+          </p>
+          <Button
+            disabled={count === 0}
+            onClick={() => setIsCartOpen(true)}
+            className="flex min-h-16 grow items-center justify-center gap-3 px-3 text-xl sm:grow-0 sm:px-5"
+          >
+            담은 메뉴 보기
+            <span className="flex h-10 min-w-10 items-center justify-center rounded-full bg-white px-2 text-brand">
+              {count}
+            </span>
+          </Button>
+        </div>
+      </div>
 
       {choosing && (
         <OptionDialog
@@ -72,6 +120,14 @@ export default function MenuStep({ cart, onAdd, onChangeQuantity, onOrder }: Men
             onAdd(choosing, option)
             setChoosing(null)
           }}
+        />
+      )}
+      {isCartOpen && (
+        <CartDialog
+          cart={cart}
+          onChangeQuantity={onChangeQuantity}
+          onClose={() => setIsCartOpen(false)}
+          onOrder={onOrder}
         />
       )}
     </div>
