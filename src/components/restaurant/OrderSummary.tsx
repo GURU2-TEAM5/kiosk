@@ -25,7 +25,7 @@ export default function OrderSummary({ cart, diningType }: OrderSummaryProps) {
           </li>
         ))}
       </ul>
-      <p className="flex justify-between border-t-2 border-slate-400 pt-3 text-xl font-bold">
+      <p className="flex flex-wrap justify-between gap-x-3 border-t-2 border-slate-400 pt-3 text-xl font-bold">
         <span>합계</span>
         <span>{formatPrice(totalPrice(cart))}</span>
       </p>

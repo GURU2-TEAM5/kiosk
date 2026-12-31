@@ -1,6 +1,7 @@
 import Button from '@/components/common/Button'
 import { useProgressStore } from '@/stores/progressStore'
 import { getNextRank, getRank } from '@/utils/rank'
+import { getCurrentStage } from '@/utils/stage'
 
 export default function RankCard() {
   const { points, resetPoints } = useProgressStore()
@@ -26,6 +27,7 @@ export default function RankCard() {
       <div className="text-lg">
         <h2 className="text-2xl font-bold">{rank.name}</h2>
         <p className="mt-2 text-xl font-bold">{points.toLocaleString('ko-KR')}점</p>
+        {next && <p className="mt-1">지금 {getCurrentStage(points)}단계를 연습하고 있습니다.</p>}
         {next ? (
           <>
             <div
