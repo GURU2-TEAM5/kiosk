@@ -10,7 +10,7 @@ export default function RootLayout() {
       <header className="bg-ink text-white">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-5 py-3">
           <Link to="/" className="flex min-h-12 items-center text-xl font-bold">
-            키오스크 연습
+            눌러봐! 주문친구
           </Link>
           <FontSizeControl />
         </div>

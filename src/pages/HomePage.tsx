@@ -1,8 +1,10 @@
 import KioskCard from '@/components/home/KioskCard'
 import RankCard from '@/components/home/RankCard'
 import { KIOSKS } from '@/lib/kiosks'
+import { useProgressStore } from '@/stores/progressStore'
 
 export default function HomePage() {
+  const points = useProgressStore((s) => s.points)
   return (
     <>
       <h1 className="text-3xl font-bold">어떤 키오스크를 연습할까요?</h1>
@@ -14,7 +16,8 @@ export default function HomePage() {
           </li>
         ))}
       </ul>
-      <RankCard />
+      {/* 연습을 한 번이라도 해서 포인트를 얻었을 때만 표시 */}
+      {points > 0 && <RankCard />}
     </>
   )
 }
