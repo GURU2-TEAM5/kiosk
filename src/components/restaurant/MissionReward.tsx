@@ -1,4 +1,4 @@
-import { MISSION_POINTS } from '@/lib/ranks'
+import { MISSION_POINTS } from '@/lib/stages'
 import { useProgressStore } from '@/stores/progressStore'
 import { getNextRank, getRank } from '@/utils/rank'
 

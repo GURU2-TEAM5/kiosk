@@ -28,8 +28,8 @@ export default function OptionDialog({ item, onAdd, onClose }: OptionDialogProps
             aria-pressed={selected?.id === option.id}
             onClick={() => setSelected(option)}
             className={cn(
-              'min-h-20 cursor-pointer rounded-xl border-2 border-slate-500 p-3 text-lg font-bold',
-              selected?.id === option.id && 'border-brand bg-brand text-white',
+              'min-h-20 cursor-pointer rounded-xl border-2 border-slate-500 p-3 text-lg font-bold hover:border-brand hover:bg-slate-200',
+              selected?.id === option.id && 'border-brand bg-brand text-white hover:bg-brand',
             )}
           >
             {option.name}
