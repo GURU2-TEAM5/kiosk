@@ -9,6 +9,10 @@ import { RESTAURANT_CATEGORIES, RESTAURANT_MENU } from '@/lib/restaurantMenu'
 import type { CartLine, MenuItem, MenuOption } from '@/types/order'
 import { formatPrice } from '@/utils/formatPrice'
 import { totalPrice } from '@/utils/order'
+import StaffCallPanel from '@/components/restaurant/StaffCallPanel'
+import { flushSync } from 'react-dom'
+import type { StaffCallItem } from '@/types/staffCall'
+import StaffCallDialog from '@/components/restaurant/StaffCallDialog'
 
 interface MenuStepProps {
   cart: CartLine[]
@@ -22,12 +26,20 @@ export default function MenuStep({ cart, onAdd, onChangeQuantity, onOrder }: Men
   const [categoryId, setCategoryId] = useState(RESTAURANT_CATEGORIES[0].id)
   const [choosing, setChoosing] = useState<MenuItem | null>(null)
   const [isCartOpen, setIsCartOpen] = useState(false)
+  const [isStaffCall, setIsStaffCall] = useState(false)
+  const [staffCallItems, setStaffCallItems] = useState<StaffCallItem[] | null>(null)
   const count = cart.reduce((sum, line) => sum + line.quantity, 0)
 
   const sections = () =>
     Array.from(listRef.current?.querySelectorAll<HTMLElement>('[data-category]') ?? [])
 
   function moveTo(id: string) {
+    if (isStaffCall) {
+      flushSync(() => {
+        setIsStaffCall(false)
+      })
+    }
+
     const section = sections().find((element) => element.dataset.category === id)
     if (listRef.current && section) listRef.current.scrollTop = section.offsetTop
     setCategoryId(id)
@@ -41,58 +53,83 @@ export default function MenuStep({ cart, onAdd, onChangeQuantity, onOrder }: Men
   }
 
   return (
-    <div className="flex min-h-0 grow flex-col md:flex-row">
+    <div className="flex min-h-0 grow flex-col md:flex-row landscape:flex-row">
       <nav
         aria-label="메뉴 종류"
-        className="grid shrink-0 grid-cols-3 gap-1 bg-ink p-2 md:flex md:w-44 md:flex-col md:gap-2 md:p-3"
+        className="flex shrink-0 flex-col gap-2 bg-ink p-2 md:w-44 md:p-3 landscape:overflow-y-auto landscape:max-md:w-32"
       >
-        {RESTAURANT_CATEGORIES.map((category) => (
-          <button
-            key={category.id}
-            type="button"
-            aria-pressed={categoryId === category.id}
-            onClick={() => moveTo(category.id)}
-            className={cn(
-              'min-h-12 cursor-pointer rounded-xl px-2 text-lg font-bold text-white md:min-h-14 md:px-4 md:text-left md:text-xl',
-              categoryId === category.id && 'bg-white text-ink',
-            )}
-          >
-            {category.name}
-          </button>
-        ))}
+        <div className="grid shrink-0 grid-cols-3 gap-1 md:flex md:flex-col md:gap-2 landscape:flex landscape:flex-col">
+          {RESTAURANT_CATEGORIES.map((category) => (
+            <button
+              key={category.id}
+              type="button"
+              aria-pressed={!isStaffCall && categoryId === category.id}
+              onClick={() => moveTo(category.id)}
+              className={cn(
+                'min-h-12 cursor-pointer rounded-xl border-2 border-transparent px-2 text-lg font-bold text-white hover:border-white/40 md:min-h-14 md:px-4 md:text-left md:text-xl',
+                !isStaffCall && categoryId === category.id && 'bg-white text-ink',
+              )}
+            >
+              {category.name}
+            </button>
+          ))}
+        </div>
+
+        <button
+          type="button"
+          aria-pressed={isStaffCall}
+          onClick={() => setIsStaffCall(true)}
+          className={cn(
+            'mt-1 min-h-12 cursor-pointer rounded-xl border-2 px-3 text-lg font-bold md:mt-auto md:min-h-14 landscape:mt-auto',
+            isStaffCall
+              ? 'border-white bg-white text-ink'
+              : 'border-white/40 text-white hover:bg-white/20',
+          )}
+        >
+          직원 호출
+        </button>
       </nav>
 
       <div className="flex min-h-0 min-w-0 grow flex-col">
-        <StepHeading className="sr-only">메뉴를 골라 주세요</StepHeading>
-        <div
-          ref={listRef}
-          onScroll={handleScroll}
-          className="relative min-h-0 grow basis-0 overflow-y-auto"
-        >
-          {RESTAURANT_CATEGORIES.map((category) => (
-            <section
-              key={category.id}
-              data-category={category.id}
-              aria-labelledby={`category-${category.id}`}
-              // 마지막 종류를 눌러도 제목이 맨 위로 오게 높이를 채웁니다.
-              className="px-4 pt-4 last:min-h-full last:pb-4"
-            >
-              <h3 id={`category-${category.id}`} className="text-2xl font-black">
-                {category.name}
-              </h3>
-              <ul className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(min(100%,7rem),1fr))] gap-3 md:grid-cols-[repeat(auto-fill,minmax(10rem,1fr))]">
-                {RESTAURANT_MENU.filter((item) => item.categoryId === category.id).map((item) => (
-                  <li key={item.id} className="grid">
-                    <MenuCard
-                      item={item}
-                      onSelect={() => (item.optionGroup ? setChoosing(item) : onAdd(item))}
-                    />
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
-        </div>
+        <StepHeading className="sr-only">
+          {isStaffCall ? '직원 호출' : '메뉴를 골라 주세요'}
+        </StepHeading>
+
+        {isStaffCall ? (
+          // 직원호출 화면
+          <StaffCallPanel onComplete={setStaffCallItems} />
+        ) : (
+          // 메뉴 화면
+          <div
+            ref={listRef}
+            onScroll={handleScroll}
+            className="relative min-h-0 grow basis-0 overflow-y-auto"
+          >
+            {RESTAURANT_CATEGORIES.map((category) => (
+              <section
+                key={category.id}
+                data-category={category.id}
+                aria-labelledby={`category-${category.id}`}
+                // 마지막 종류를 눌러도 제목이 맨 위로 오게 높이를 채웁니다.
+                className="px-4 pt-4 last:min-h-full last:pb-4"
+              >
+                <h3 id={`category-${category.id}`} className="text-2xl font-black">
+                  {category.name}
+                </h3>
+                <ul className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(min(100%,7rem),1fr))] gap-3 md:grid-cols-[repeat(auto-fill,minmax(10rem,1fr))]">
+                  {RESTAURANT_MENU.filter((item) => item.categoryId === category.id).map((item) => (
+                    <li key={item.id} className="grid">
+                      <MenuCard
+                        item={item}
+                        onSelect={() => (item.optionGroup ? setChoosing(item) : onAdd(item))}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+        )}
 
         <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t-2 border-slate-300 bg-white p-3 md:px-5">
           <p aria-live="polite" className="flex flex-wrap items-baseline gap-x-3 font-black">
@@ -122,12 +159,22 @@ export default function MenuStep({ cart, onAdd, onChangeQuantity, onOrder }: Men
           }}
         />
       )}
+
       {isCartOpen && (
         <CartDialog
           cart={cart}
           onChangeQuantity={onChangeQuantity}
           onClose={() => setIsCartOpen(false)}
           onOrder={onOrder}
+        />
+      )}
+      {staffCallItems && (
+        <StaffCallDialog
+          items={staffCallItems}
+          onClose={() => {
+            setStaffCallItems(null)
+            moveTo(categoryId)
+          }}
         />
       )}
     </div>

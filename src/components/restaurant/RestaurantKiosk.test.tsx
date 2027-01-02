@@ -20,6 +20,7 @@ beforeEach(() => {
   vi.mocked(createMission).mockClear()
 })
 afterEach(() => {
+  vi.unstubAllGlobals()
   vi.useRealTimers()
 })
 
@@ -27,6 +28,36 @@ const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('butto
 const wait = (seconds: number) => act(() => vi.advanceTimersByTime(seconds * 1000))
 const points = () => useProgressStore.getState().points
 const heading = (name: string | RegExp) => screen.queryByRole('heading', { name })
+
+function portraitScreen() {
+  const media = Object.assign(new EventTarget(), { matches: true })
+  vi.stubGlobal('matchMedia', () => media)
+  return media
+}
+
+test('세로 화면에서 회전하면 연습을 시작하고 다시 세로로 돌려도 안내하지 않는다', () => {
+  const media = portraitScreen()
+  open(0, 1)
+  expect(heading(/화면을 가로로/)).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: '매장에서 먹기' })).toBeNull()
+  function rotate(matches: boolean) {
+    media.matches = matches
+    act(() => {
+      media.dispatchEvent(Object.assign(new Event('change'), { matches }))
+    })
+  }
+  rotate(false)
+  expect(screen.getByRole('button', { name: '매장에서 먹기' })).toBeInTheDocument()
+  rotate(true)
+  expect(heading(/화면을 가로로/)).toBeNull()
+})
+
+test('회전하지 않고 세로로 연습을 계속할 수 있다', () => {
+  portraitScreen()
+  open(0, 1)
+  click('세로로 계속하기')
+  expect(screen.getByRole('button', { name: '매장에서 먹기' })).toBeInTheDocument()
+})
 
 function open(startPoints: number, stage: number) {
   useProgressStore.setState({ points: startPoints })
