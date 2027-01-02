@@ -11,10 +11,18 @@ export default function StaffCallPanel({ onComplete }: StaffCallPanelProps) {
   const [quantities, setQuantities] = useState<Record<string, number>>({})
 
   function changeQuantity(id: string, amount: number) {
-    setQuantities((prev) => ({
-      ...prev,
-      [id]: Math.max(0, (prev[id] ?? 0) + amount),
-    }))
+    setQuantities((prev) => {
+      if (id === 'staff') {
+        return { staff: amount > 0 ? 1 : 0 }
+      }
+
+      // 다른 요청 선택 시 직원만 호출 해제
+      return {
+        ...prev,
+        staff: 0,
+        [id]: Math.max(0, (prev[id] ?? 0) + amount),
+      }
+    })
   }
 
   const selectedItems = staffCalls
